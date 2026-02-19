@@ -28,7 +28,7 @@ exports.AiModule = AiModule = __decorate([
             prompt_builder_1.PromptBuilder,
             ai_response_validator_service_1.AiResponseValidator,
         ],
-        exports: [ai_service_1.AiService],
+        exports: [ai_service_1.AiService, prompt_builder_1.PromptBuilder],
     })
 ], AiModule);
 //# sourceMappingURL=ai.module.js.map

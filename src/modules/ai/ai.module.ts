@@ -18,6 +18,6 @@ import { AiResponseValidator } from './services/ai-response-validator.service';
         PromptBuilder,
         AiResponseValidator,
     ],
-    exports: [AiService],
+    exports: [AiService, PromptBuilder],
 })
 export class AiModule { }

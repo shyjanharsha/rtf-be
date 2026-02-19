@@ -118,7 +118,13 @@ let ConversionWorker = ConversionWorker_1 = class ConversionWorker {
             if (extractDir) {
                 this.zipService.cleanupTmp(jobId);
             }
-            this.uploadService.cleanupUpload(uploadPath);
+            const isLastAttempt = (job.attemptsMade + 1) >= (job.opts.attempts || 1);
+            if (isLastAttempt) {
+                this.uploadService.cleanupUpload(uploadPath);
+            }
+            else {
+                this.logger.warn(`[${jobId}] Skipping upload cleanup to allow for retry #${job.attemptsMade + 1}`);
+            }
             throw err;
         }
     }

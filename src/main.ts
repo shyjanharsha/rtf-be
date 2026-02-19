@@ -8,6 +8,9 @@ async function bootstrap() {
         rawBody: true,
     });
 
+    // Enable CORS for frontend communication
+    app.enableCors();
+
     // Global validation pipe — applies to all DTOs
     app.useGlobalPipes(new ValidationPipe({
         whitelist: true,
