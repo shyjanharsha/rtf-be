@@ -200,14 +200,11 @@ export class GeneratorWorkerService {
     // ────────────────────────────────────────────────────────────────────────────
 
     private async convertFile(ctx: FlutterGeneratorContext): Promise<string> {
+        /*
         const prompt = this.promptBuilder.buildFlutterGeneratorPrompt(ctx);
-
-        const rawDart = await this.aiService.callOpenAI(prompt, {
-            jsonMode: false,
-            temperature: 0,
-            seed: this.deterministicSeed(ctx.reactFile),
-            model: 'gpt-4o',
-        });
+        */
+        const prompt = JSON.stringify(ctx); // Sending context as string for internal AI
+        const rawDart = await this.aiService.generate(prompt);
 
         // Validate and sanitise the Dart output
         const cleanDart = this.dartValidator.sanitizeAndValidate(rawDart, {

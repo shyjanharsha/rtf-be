@@ -1,6 +1,7 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { PromptBuilder } from './prompt.builder';
 import { AiResponseValidator } from './ai-response-validator.service';
+import { HttpAiClientService } from './http-ai-client.service';
 
 // Mock OpenAI interface for demonstration of clean DI
 export const OPENAI_CLIENT = 'OPENAI_CLIENT';
@@ -22,15 +23,30 @@ export class AiService {
     private readonly defaultModel = 'gpt-4o';
 
     constructor(
-        @Inject(OPENAI_CLIENT) private readonly openai: any,
+        // @Inject(OPENAI_CLIENT) private readonly openai: any,
+        private readonly httpClient: HttpAiClientService,
         private readonly promptBuilder: PromptBuilder,
         private readonly validator: AiResponseValidator,
     ) { }
 
     // ── Public API ─────────────────────────────────────────────────────────
 
+    async analyze(prompt: string): Promise<string> {
+        return this.httpClient.analyze(prompt);
+    }
+
+    async plan(prompt: string): Promise<string> {
+        return this.httpClient.plan(prompt);
+    }
+
+    async generate(prompt: string): Promise<string> {
+        return this.httpClient.generate(prompt);
+    }
+
     /** Legacy: convert a single React snippet to Flutter. */
     async convertReactToFlutter(reactCode: string): Promise<string> {
+        // Commented out per request to remove OpenAI/PromptBuilder usage
+        /*
         const prompt = this.promptBuilder.buildConversionPrompt(reactCode);
         return this.callWithRetry(
             () => this.executeOpenAI(prompt, {}),
@@ -42,77 +58,46 @@ export class AiService {
                 return sanitized;
             },
         );
+        */
+        this.logger.warn('convertReactToFlutter is now a stub. Use the new generation pipeline.');
+        return this.httpClient.generate(reactCode);
     }
 
     /**
-     * Generic OpenAI call.
-     * Use this for all Stage-level AI calls (Planner, Generator).
-     *
-     * @param prompt  The full prompt string.
-     * @param options Call options (jsonMode, temperature, seed).
-     * @returns       Raw string response from the model.
+     * Generic OpenAI call (Deprecated).
+     * Now forwards to the appropriate internal endpoint where possible.
      */
     async callOpenAI(prompt: string, options: OpenAICallOptions = {}): Promise<string> {
+        /*
         return this.callWithRetry(
             () => this.executeOpenAI(prompt, options),
             (raw) => raw, // caller validates the response
         );
+        */
+        this.logger.warn('callOpenAI is deprecated. Forwards to internal engine /generate.');
+        return this.httpClient.generate(prompt);
     }
 
     // ── Private helpers ────────────────────────────────────────────────────
 
+    /*
     private async executeOpenAI(
         prompt: string,
         options: OpenAICallOptions,
     ): Promise<string> {
-        const {
-            jsonMode = false,
-            temperature = 0,
-            seed = 42,
-            model = this.defaultModel,
-        } = options;
-
-        this.logger.log(
-            `OpenAI call — model=${model} temp=${temperature} json=${jsonMode}`,
-        );
-
-        try {
-            const response = await this.openai.chat.completions.create({
-                model,
-                temperature,
-                seed,
-                messages: [{ role: 'user', content: prompt }],
-                ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
-            });
-            return response.choices[0].message.content ?? '';
-        } catch (err) {
-            // If the real client isn't wired yet, fall back gracefully
-            this.logger.warn(
-                `OpenAI call failed (${err.message}). Using stub response.`,
-            );
-            return this.stubResponse(jsonMode);
-        }
+        ...
     }
+    */
 
+    /*
     private async callWithRetry<T>(
         fn: () => Promise<string>,
         validate: (raw: string) => T,
         attempt = 1,
     ): Promise<T> {
-        try {
-            const raw = await fn();
-            return validate(raw);
-        } catch (error) {
-            if (attempt < this.maxRetries) {
-                this.logger.warn(
-                    `AI request failed (attempt ${attempt}/${this.maxRetries}): ${error.message}. Retrying…`,
-                );
-                return this.callWithRetry(fn, validate, attempt + 1);
-            }
-            this.logger.error(`AI request failed after ${this.maxRetries} attempts.`);
-            throw error;
-        }
+        ...
     }
+    */
 
     /** Returns a safe stub when the real OpenAI client is not yet wired. */
     private stubResponse(jsonMode: boolean): string {

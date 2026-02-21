@@ -8,7 +8,7 @@ import { OrchestratorModule } from './modules/orchestration/orchestration.module
 
 @Module({
     imports: [
-        // AI must be first — it's @Global() and provides OPENAI_CLIENT everywhere
+        // AI must be first — it's @Global() and provides AI services everywhere
         AiModule,
         // Individual stage modules — their endpoints remain independently accessible
         ConversionModule,

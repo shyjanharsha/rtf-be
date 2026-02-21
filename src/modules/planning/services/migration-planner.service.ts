@@ -39,25 +39,14 @@ export class MigrationPlannerService {
             `Starting migration planning — ${analysis.totalFiles} files, package="${packageName}"`,
         );
 
-        // ── Build prompt ────────────────────────────────────────────────────────
+        /*
         const prompt = this.promptBuilder.buildMigrationPlanPrompt(
             analysis,
             packageName,
         );
-
-        this.logger.debug(`Prompt length: ${prompt.length} chars`);
-
-        // ── Call AI (JSON mode, temperature=0) ──────────────────────────────────
-        // We pass a deterministic seed derived from the root file path so that
-        // re-running with the same project produces the same plan.
-        const seed = this.deterministicSeed(analysis.rootFile);
-
-        const rawResponse = await this.aiService.callOpenAI(prompt, {
-            jsonMode: true,
-            temperature: 0,
-            seed,
-            model: 'gpt-4o',
-        });
+        */
+        const prompt = JSON.stringify({ analysis, packageName }); // Sending raw data as "prompt" for internal engine
+        const rawResponse = await this.aiService.plan(prompt);
 
         this.logger.debug(
             `AI raw response (first 300 chars): ${rawResponse.slice(0, 300)}`,

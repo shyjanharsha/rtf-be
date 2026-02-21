@@ -4,6 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 export class AiResponseValidator {
     private readonly logger = new Logger(AiResponseValidator.name);
 
+    /*
     validateFlutterCode(response: string): boolean {
         if (!response || response.trim().length === 0) {
             this.logger.error('Received empty response from AI.');
@@ -26,4 +27,5 @@ export class AiResponseValidator {
         // Remove potential markdown code blocks if the LLM ignored the prompt instruction
         return response.replace(/```dart/g, '').replace(/```/g, '').trim();
     }
+    */
 }
